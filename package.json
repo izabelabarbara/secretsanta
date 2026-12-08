@@ -1,0 +1,13 @@
+{
+  "name": "secretsanta",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.0"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}
