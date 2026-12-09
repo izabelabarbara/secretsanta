@@ -4,7 +4,16 @@
   "compatibility_date": "2026-12-08",
   "main": "./src/index.ts",
   "d1_databases": [
-    { "binding": "DB", "database_name": "secretsanta" }
+    {
+      "binding": "DB",
+      "database_name": "secretsanta"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "WISH_PHOTOS",
+      "bucket_name": "secretsanta-wish-photos"
+    }
   ],
   "assets": {
     "directory": "./public",
