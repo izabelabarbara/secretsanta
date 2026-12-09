@@ -25,6 +25,32 @@
 
     <p id="status" role="status">Checking your session…</p>
     <button id="logout-button" type="button" hidden>Sign out</button>
+    <section id="wishlist" hidden>
+        <h2>My wishlist</h2>
+
+        <ul id="wish-list"></ul>
+
+        <form id="wish-form">
+            <p>
+                <label for="wish-description">Gift idea</label><br>
+                <input id="wish-description" name="description" type="text" required>
+            </p>
+
+            <p>
+                <label for="wish-link">Link (optional)</label><br>
+                <input id="wish-link" name="link" type="text" inputmode="url">
+            </p>
+
+            <p>
+                <label for="wish-comment">Comment (optional)</label><br>
+                <textarea id="wish-comment" name="comment" rows="3"></textarea>
+            </p>
+
+            <button type="submit">Add wish</button>
+        </form>
+
+        <p id="wish-status" role="status"></p>
+    </section>
 </main>
 </body>
 </html>
