@@ -24,8 +24,21 @@
     </form>
 
     <p id="status" role="status">Checking your session…</p>
+
     <button id="logout-button" type="button" hidden>Sign out</button>
-    <section id="wishlist" hidden>
+
+    <div id="wishlist-tabs" role="tablist" aria-label="Wishlists" hidden>
+        <button type="button" id="my-wishlist-tab" role="tab"
+                aria-selected="true" aria-controls="wishlist">
+            My wishlist
+        </button>
+        <button type="button" id="family-wishes-tab" role="tab"
+                aria-selected="false" aria-controls="family-wishlists" tabindex="-1">
+            Family wishes
+        </button>
+    </div>
+
+    <section id="wishlist" role="tabpanel" aria-labelledby="my-wishlist-tab" hidden>
         <h2>My wishlist</h2>
 
         <ul id="wish-list"></ul>
@@ -62,6 +75,12 @@
         </form>
 
         <p id="wish-status" role="status"></p>
+    </section>
+
+    <section id="family-wishlists" role="tabpanel" aria-labelledby="family-wishes-tab" hidden>
+        <h2>Family wishes</h2>
+        <p id="family-status" role="status"></p>
+        <div id="family-lists"></div>
     </section>
 </main>
 </body>

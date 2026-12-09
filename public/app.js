@@ -7,7 +7,14 @@ const wishList = document.querySelector("#wish-list");
 const wishForm = document.querySelector("#wish-form");
 const addWishButton = wishForm.querySelector('button[type="submit"]');
 const wishStatus = document.querySelector("#wish-status");
+const wishlistTabs = document.querySelector("#wishlist-tabs");
+const myWishlistTab = document.querySelector("#my-wishlist-tab");
+const familyWishesTab = document.querySelector("#family-wishes-tab");
+const familySection = document.querySelector("#family-wishlists");
+const familyStatus = document.querySelector("#family-status");
+const familyLists = document.querySelector("#family-lists");
 
+let familyRequest = null;
 let sessionView = new AbortController();
 
 function renderWishPhoto(wish) {
@@ -90,7 +97,7 @@ function renderWishPhoto(wish) {
     return container;
 }
 
-function renderWish(wish) {
+function renderWishDetails(wish) {
     const item = document.createElement("li");
 
     const title = document.createElement("strong");
@@ -110,7 +117,28 @@ function renderWish(wish) {
         item.append(comment);
     }
 
+    return item;
+}
+
+function renderWish(wish) {
+    const item = renderWishDetails(wish);
     item.append(renderWishPhoto(wish));
+    return item;
+}
+
+function renderFamilyWish(wish, participantId) {
+    const item = renderWishDetails(wish);
+
+    if (wish.has_photo) {
+        const image = document.createElement("img");
+        image.src = `/api/participants/${participantId}/wishes/${wish.id}/photo`;
+        image.alt = `Photo for ${wish.description}`;
+        image.loading = "lazy";
+        image.style.maxWidth = "min(100%, 20rem)";
+        image.style.height = "auto";
+        item.append(image);
+    }
+
     return item;
 }
 
@@ -142,6 +170,126 @@ async function loadWishes(signal) {
     }
 }
 
+async function loadFamilyWishlists(signal) {
+    familyLists.replaceChildren();
+    familyStatus.textContent = "Loading family wishlists…";
+
+    try {
+        const response = await fetch("/api/participants", {
+            cache: "no-store",
+            signal,
+        });
+
+        if (signal.aborted) return;
+        if (response.status === 401) {
+            await loadSession();
+            return;
+        }
+        if (!response.ok) throw new Error("Could not load participants");
+
+        const { participants } = await response.json();
+        if (signal.aborted) return;
+
+        if (participants.length === 0) {
+            familyStatus.textContent = "No other family members have registered yet.";
+            return;
+        }
+
+        familyStatus.textContent = "";
+
+        await Promise.all(participants.map(async (participant) => {
+            const group = document.createElement("section");
+            const heading = document.createElement("h3");
+            const message = document.createElement("p");
+
+            heading.textContent = participant.username;
+            message.textContent = "Loading wishes…";
+            group.append(heading, message);
+            familyLists.append(group);
+
+            try {
+                const response = await fetch(`/api/participants/${participant.id}/wishes`, {
+                    cache: "no-store",
+                    signal,
+                });
+
+                if (signal.aborted) return;
+                if (response.status === 401) {
+                    await loadSession();
+                    return;
+                }
+                if (!response.ok) throw new Error("Could not load wishlist");
+
+                const { wishes } = await response.json();
+                if (signal.aborted) return;
+
+                if (wishes.length === 0) {
+                    message.textContent = "No wishes yet.";
+                    return;
+                }
+
+                const list = document.createElement("ul");
+                for (const wish of wishes) {
+                    list.append(renderFamilyWish(wish, participant.id));
+                }
+                message.replaceWith(list);
+            } catch {
+                if (!signal.aborted) {
+                    message.textContent = "Could not load this wishlist.";
+                }
+            }
+        }));
+    } catch {
+        if (!signal.aborted) {
+            familyStatus.textContent = "Could not load family wishlists. Please try again.";
+        }
+    }
+}
+
+function selectWishlistTab(tab) {
+    const showMine = tab === myWishlistTab;
+
+    myWishlistTab.setAttribute("aria-selected", String(showMine));
+    familyWishesTab.setAttribute("aria-selected", String(!showMine));
+    myWishlistTab.tabIndex = showMine ? 0 : -1;
+    familyWishesTab.tabIndex = showMine ? -1 : 0;
+
+    wishlist.hidden = !showMine;
+    familySection.hidden = showMine;
+
+    familyRequest?.abort();
+    if (!showMine) {
+        familyRequest = new AbortController();
+        void loadFamilyWishlists(familyRequest.signal);
+    }
+}
+
+myWishlistTab.addEventListener("click", () => selectWishlistTab(myWishlistTab));
+familyWishesTab.addEventListener("click", () => selectWishlistTab(familyWishesTab));
+
+wishlistTabs.addEventListener("keydown", (event) => {
+    let tab;
+
+    switch (event.key) {
+        case "ArrowLeft":
+        case "ArrowRight":
+            tab = event.target === myWishlistTab ? familyWishesTab : myWishlistTab;
+            break;
+        case "Home":
+            tab = myWishlistTab;
+            break;
+        case "End":
+            tab = familyWishesTab;
+            break;
+        default:
+            return;
+    }
+
+    event.preventDefault();
+    tab.focus();
+    selectWishlistTab(tab);
+});
+
 async function loadSession() {
     sessionView.abort();
     sessionView = new AbortController();
@@ -150,6 +298,11 @@ async function loadSession() {
     form.hidden = true;
     logoutButton.hidden = true;
     wishlist.hidden = true;
+    familyRequest?.abort();
+    wishlistTabs.hidden = true;
+    familySection.hidden = true;
+    familyLists.replaceChildren();
+    familyStatus.textContent = "";
     wishList.replaceChildren();
     wishForm.reset();
     addWishButton.disabled = true;
@@ -170,7 +323,8 @@ async function loadSession() {
 
         statusText.textContent = `Signed in as ${participant.username}.`;
         logoutButton.hidden = false;
-        wishlist.hidden = false;
+        selectWishlistTab(myWishlistTab);
+        wishlistTabs.hidden = false;
         await loadWishes(signal);
     } catch {
         if (!signal.aborted) {
