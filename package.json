@@ -5,6 +5,7 @@
     "dev": "wrangler dev"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "wrangler": "^4.172.0"
   },
   "engines": {

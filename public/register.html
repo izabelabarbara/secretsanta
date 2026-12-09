@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Accept invitation · Secret Santa</title>
+  <script src="/register.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Join Secret Santa</h1>
+    <form hidden method="post" autocomplete="on">
+      <p><label>Choose a username <input name="username" autocomplete="username" required
+        pattern="[A-Za-z0-9_]{3,32}" title="3–32 letters, digits or underscores"></label></p>
+      <p><label>Choose a password <input type="password" name="password" autocomplete="new-password" required></label></p>
+      <p>Use 15–128 characters for your password.</p>
+      <button>Create account</button>
+    </form>
+    <p role="status" aria-live="polite"></p>
+    <noscript>Enable JavaScript to accept your invitation.</noscript>
+  </main>
+</body>
+</html>
