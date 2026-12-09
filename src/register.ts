@@ -22,14 +22,16 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 export async function register(request: Request, { DB }: RegistrationEnv): Promise<Response> {
-  if (request.method !== "POST") {
-    return new Response(null, { status: 405, headers: { Allow: "POST" } });
+  if (request.method !== "GET" && request.method !== "POST") {
+    return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
   }
-  if (request.headers.get("Origin") !== new URL(request.url).origin) {
-    return reply(403, "Use the registration page on this site.");
-  }
-  if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json") {
-    return reply(415, "Expected JSON.");
+  if (request.method === "POST") {
+    if (request.headers.get("Origin") !== new URL(request.url).origin) {
+      return reply(403, "Use the registration page on this site.");
+    }
+    if (request.headers.get("Content-Type")?.split(";")[0].trim() !== "application/json") {
+      return reply(415, "Expected JSON.");
+    }
   }
 
   // Check the bearer invitation before reading the form or running the costly KDF.
@@ -38,9 +40,15 @@ export async function register(request: Request, { DB }: RegistrationEnv): Promi
   if (!token) return invalidInvite();
   const digest = createHash("sha256").update(token).digest("hex");
   const pending = DB.prepare(
-    "SELECT id FROM participants WHERE invite_digest = ? AND expires_at > unixepoch()"
+      `SELECT email FROM participants
+     WHERE invite_digest = ? AND expires_at > unixepoch()
+       AND username IS NULL AND password_hash IS NULL`
   ).bind(digest);
-  if (!(await pending.first())) return invalidInvite();
+  const invitation = await pending.first<{ email: string }>();
+  if (!invitation) return invalidInvite();
+  if (request.method === "GET") {
+    return Response.json({ email: invitation.email }, { headers: { "Cache-Control": "no-store" } });
+  }
 
   // Cap the actual stream size, including requests without Content-Length.
   const reader = request.body?.getReader();
@@ -81,6 +89,7 @@ export async function register(request: Request, { DB }: RegistrationEnv): Promi
     UPDATE OR IGNORE participants
     SET username = ?, password_hash = ?, invite_digest = NULL, expires_at = NULL
     WHERE invite_digest = ? AND expires_at > unixepoch()
+      AND username IS NULL AND password_hash IS NULL
   `).bind(username, hash, digest).run();
   if (result.meta.changes === 1) return reply(201, "Your account is ready.");
   if (await pending.first()) return reply(409, "That username is taken. Choose another.");
