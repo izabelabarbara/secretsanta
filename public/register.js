@@ -1,4 +1,5 @@
 const form = document.querySelector("form");
+const loginLink = document.querySelector("#registration-login");
 const statusText = document.querySelector('[role="status"]');
 const token = new URLSearchParams(location.hash.slice(1)).get("invite");
 history.replaceState(null, "", location.pathname);
@@ -16,6 +17,7 @@ const recipient = document.createElement("p");
 form.prepend(recipient);
 
 async function checkInvitation() {
+  loginLink.hidden = true;
   form.hidden = true;
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
     statusText.textContent = "Open your original invitation link to register.";
@@ -58,6 +60,13 @@ form.addEventListener("submit", async (event) => {
     });
     const data = await response.json();
     statusText.textContent = data.message;
+    loginLink.hidden = !response.ok;
+
+    if (response.ok || response.status === 410) {
+      form.reset();
+      form.hidden = true;
+    }
+
     if (response.ok || response.status === 410) {
       form.reset();
       form.hidden = true;
