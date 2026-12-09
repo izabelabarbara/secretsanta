@@ -1,10 +1,12 @@
-import {register, RegistrationEnv} from "./register";
+import { register } from "./register";
+import { login } from "./login";
 
 export default {
-    async fetch(request: Request, env: RegistrationEnv): Promise<Response> {
+    async fetch(request: Request, env: Env): Promise<Response> {
         const { pathname } = new URL(request.url);
 
         if (pathname === "/api/register") return register(request, env);
+        if (pathname === "/api/login") return login(request, env);
 
         if (request.method === "GET" && pathname === "/api/health") {
             return Response.json({ ok: true });
