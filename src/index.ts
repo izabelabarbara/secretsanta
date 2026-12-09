@@ -12,7 +12,16 @@ export default {
         if (pathname === "/api/login") return login(request, env);
         if (pathname === "/api/me") return me(request, env.DB);
         if (pathname === "/api/logout") return logout(request, env.DB);
-        if (pathname === "/api/me/wishes") return wishes(request, env.DB);
+        if (pathname === "/api/me/wishes") return wishes(request, env);
+
+        const wishRoute = /^\/api\/me\/wishes\/([1-9]\d*)$/.exec(pathname);
+        if (wishRoute) {
+            const wishId = Number(wishRoute[1]);
+            if (!Number.isSafeInteger(wishId)) {
+                return Response.json({ message: "Invalid wish ID." }, { status: 400 });
+            }
+            return wishes(request, env, wishId);
+        }
 
         const photoRoute = /^\/api\/me\/wishes\/([1-9]\d*)\/photo$/.exec(pathname);
         if (photoRoute) {

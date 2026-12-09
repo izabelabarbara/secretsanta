@@ -13,88 +13,90 @@ const familyWishesTab = document.querySelector("#family-wishes-tab");
 const familySection = document.querySelector("#family-wishlists");
 const familyStatus = document.querySelector("#family-status");
 const familyLists = document.querySelector("#family-lists");
+const wishDescription = document.querySelector("#wish-description");
+const wishLink = document.querySelector("#wish-link");
+const wishComment = document.querySelector("#wish-comment");
+const wishPhoto = document.querySelector("#wish-photo");
+const removePhotoOption = document.querySelector("#remove-photo-option");
+const removeWishPhoto = document.querySelector("#remove-wish-photo");
+const cancelWishEdit = document.querySelector("#cancel-wish-edit");
 
+let editingWishId = null;
 let familyRequest = null;
 let sessionView = new AbortController();
 
-function renderWishPhoto(wish) {
-    const container = document.createElement("div");
-    const photoUrl = `/api/me/wishes/${wish.id}/photo`;
+function renderWish(wish) {
+    const item = renderWishDetails(wish);
+    item.dataset.wishId = String(wish.id);
 
-    const image = document.createElement("img");
-    image.alt = `Photo for ${wish.description}`;
-    image.loading = "lazy";
-    image.style.maxWidth = "min(100%, 20rem)";
-    image.style.height = "auto";
-    image.hidden = !wish.has_photo;
-    if (wish.has_photo) image.src = photoUrl;
+    if (wish.has_photo) {
+        const image = document.createElement("img");
+        image.src = `/api/me/wishes/${wish.id}/photo`;
+        image.alt = `Photo for ${wish.description}`;
+        image.loading = "lazy";
+        image.style.maxWidth = "min(100%, 20rem)";
+        image.style.height = "auto";
+        item.append(image);
+    }
 
-    const label = document.createElement("label");
-    const labelText = document.createElement("span");
-    labelText.textContent = wish.has_photo ? "Replace photo " : "Add a photo ";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Edit wish";
+    edit.addEventListener("click", () => startWishEdit(wish));
 
-    const picker = document.createElement("input");
-    picker.type = "file";
-    picker.accept = "image/jpeg,image/png,image/webp";
-    label.append(labelText, picker);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete wish";
+    remove.addEventListener("click", () => deleteWish(wish, item));
 
     const controls = document.createElement("p");
-    controls.append(label);
+    controls.append(edit, " ", remove);
+    item.append(controls);
+    return item;
+}
 
-    const status = document.createElement("p");
-    status.setAttribute("role", "status");
+async function deleteWish(wish, item) {
+    if (addWishButton.disabled) return;
+    if (!window.confirm(`Delete “${wish.description}” from your wishlist?`)) return;
 
-    picker.addEventListener("change", async () => {
-        const file = picker.files[0];
-        if (!file) return;
+    const { signal } = sessionView;
+    addWishButton.disabled = true;
+    wishForm.inert = true;
 
-        if (file.size > 5 * 1024 * 1024) {
-            status.textContent = "Choose a photo of 5 MiB or less.";
-            picker.value = "";
+    try {
+        const response = await fetch(`/api/me/wishes/${wish.id}`, {
+            method: "DELETE",
+            signal,
+        });
+
+        if (signal.aborted) return;
+        if (response.status === 401) {
+            await loadSession();
             return;
         }
 
-        const { signal } = sessionView;
-        picker.disabled = true;
-        status.textContent = "Uploading photo…";
-
-        try {
-            const response = await fetch(photoUrl, {
-                method: "PUT",
-                body: file,
-                signal,
-            });
-
-            if (response.status === 401) {
-                await loadSession();
-                return;
-            }
-
-            if (!response.ok) {
-                const result = await response.json();
-                status.textContent = result.message ?? "Could not upload the photo.";
-                return;
-            }
-
-            if (signal.aborted) return;
-
-            // A fresh URL makes the browser reload an already displayed photo.
-            image.src = `${photoUrl}?v=${crypto.randomUUID()}`;
-            image.hidden = false;
-            labelText.textContent = "Replace photo ";
-            status.textContent = "Photo saved.";
-        } catch {
-            if (!signal.aborted) {
-                status.textContent = "Could not confirm the upload. Refresh to check the photo.";
-            }
-        } finally {
-            picker.value = "";
-            picker.disabled = false;
+        // A 404 also means the wish is already gone, e.g. from another tab.
+        if (!response.ok && response.status !== 404) {
+            const result = await response.json().catch(() => null);
+            wishStatus.textContent = result?.message ?? "Could not delete the wish.";
+            return;
         }
-    });
 
-    container.append(image, controls, status);
-    return container;
+        if (editingWishId === wish.id) resetWishEditor();
+        item.remove();
+        wishStatus.textContent = wishList.children.length
+            ? "Wish deleted."
+            : "Your wishlist is empty.";
+    } catch {
+        if (!signal.aborted) {
+            wishStatus.textContent = "Could not confirm deletion. Refresh to check your list.";
+        }
+    } finally {
+        if (!signal.aborted) {
+            addWishButton.disabled = false;
+            wishForm.inert = false;
+        }
+    }
 }
 
 function renderWishDetails(wish) {
@@ -117,12 +119,6 @@ function renderWishDetails(wish) {
         item.append(comment);
     }
 
-    return item;
-}
-
-function renderWish(wish) {
-    const item = renderWishDetails(wish);
-    item.append(renderWishPhoto(wish));
     return item;
 }
 
@@ -290,6 +286,44 @@ wishlistTabs.addEventListener("keydown", (event) => {
     selectWishlistTab(tab);
 });
 
+function resetWishEditor() {
+    editingWishId = null;
+    wishForm.reset();
+    removePhotoOption.hidden = true;
+    cancelWishEdit.hidden = true;
+    addWishButton.textContent = "Add wish";
+}
+
+function startWishEdit(wish) {
+    if (addWishButton.disabled) return;
+
+    resetWishEditor();
+    editingWishId = wish.id;
+
+    wishDescription.value = wish.description;
+    wishLink.value = wish.link ?? "";
+    wishComment.value = wish.comment ?? "";
+
+    removePhotoOption.hidden = !wish.has_photo;
+    cancelWishEdit.hidden = false;
+    addWishButton.textContent = "Save changes";
+    wishStatus.textContent = `Editing “${wish.description}”.`;
+    wishDescription.focus();
+}
+
+cancelWishEdit.addEventListener("click", () => {
+    resetWishEditor();
+    wishStatus.textContent = "";
+});
+
+wishPhoto.addEventListener("change", () => {
+    if (wishPhoto.files.length) removeWishPhoto.checked = false;
+});
+
+removeWishPhoto.addEventListener("change", () => {
+    if (removeWishPhoto.checked) wishPhoto.value = "";
+});
+
 async function loadSession() {
     sessionView.abort();
     sessionView = new AbortController();
@@ -304,7 +338,8 @@ async function loadSession() {
     familyLists.replaceChildren();
     familyStatus.textContent = "";
     wishList.replaceChildren();
-    wishForm.reset();
+    resetWishEditor();
+    wishForm.inert = false;
     addWishButton.disabled = true;
     statusText.textContent = "Checking your session…";
 
@@ -385,40 +420,39 @@ wishForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (addWishButton.disabled) return;
 
-    const fields = new FormData(wishForm);
-    const photo = document.querySelector("#wish-photo").files[0];
+    const id = editingWishId;
+    const photo = wishPhoto.files[0];
 
-    if (photo && photo.size === 0) {
-        wishStatus.textContent = "The selected photo is empty.";
+    if (photo && (photo.size === 0 || photo.size > 5 * 1024 * 1024)) {
+        wishStatus.textContent = "Choose a non-empty photo of 5 MiB or less.";
         return;
     }
 
-    if (photo && photo.size > 5 * 1024 * 1024) {
-        wishStatus.textContent = "Choose a photo of 5 MiB or less.";
-        return;
-    }
-
-    const { signal } = sessionView;
     const payload = {
-        description: fields.get("description"),
-        link: fields.get("link"),
-        comment: fields.get("comment"),
+        description: wishDescription.value,
+        link: wishLink.value,
+        comment: wishComment.value,
+        removePhoto: id !== null && removeWishPhoto.checked,
     };
 
+    const { signal } = sessionView;
     let savedWish = null;
-    let message = "Wish added.";
+    let message = id === null ? "Wish added." : "Changes saved.";
 
     addWishButton.disabled = true;
+    wishForm.inert = true;
     wishStatus.textContent = "Saving your wish…";
 
     try {
-        const response = await fetch("/api/me/wishes", {
-            method: "POST",
+        const url = id === null ? "/api/me/wishes" : `/api/me/wishes/${id}`;
+        const response = await fetch(url, {
+            method: id === null ? "POST" : "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
             signal,
         });
 
+        if (signal.aborted) return;
         if (response.status === 401) {
             await loadSession();
             return;
@@ -429,11 +463,10 @@ wishForm.addEventListener("submit", async (event) => {
             wishStatus.textContent = result.message ?? "Could not save your wish.";
             return;
         }
-
         savedWish = result.wish;
 
         if (photo) {
-            wishStatus.textContent = "Wish saved. Uploading your photo…";
+            wishStatus.textContent = "Wish saved. Uploading photo…";
 
             const upload = await fetch(`/api/me/wishes/${savedWish.id}/photo`, {
                 method: "PUT",
@@ -441,6 +474,7 @@ wishForm.addEventListener("submit", async (event) => {
                 signal,
             });
 
+            if (signal.aborted) return;
             if (upload.status === 401) {
                 await loadSession();
                 return;
@@ -448,7 +482,6 @@ wishForm.addEventListener("submit", async (event) => {
 
             if (upload.ok) {
                 savedWish.has_photo = 1;
-                message = "Wish and photo added.";
             } else {
                 const problem = await upload.json().catch(() => null);
                 message = `Wish saved. ${problem?.message ?? "Could not upload the photo."}`;
@@ -459,18 +492,26 @@ wishForm.addEventListener("submit", async (event) => {
 
         if (!savedWish) {
             wishStatus.textContent =
-                "Could not confirm the save. Refresh to check your list before trying again.";
+                "Could not confirm the save. Refresh to check your list.";
             return;
         }
 
         message = "Wish saved. Refresh to check whether the photo uploaded.";
     } finally {
-        if (!signal.aborted) addWishButton.disabled = false;
+        if (!signal.aborted) {
+            addWishButton.disabled = false;
+            wishForm.inert = false;
+        }
     }
 
     if (signal.aborted) return;
 
-    wishList.append(renderWish(savedWish));
-    wishForm.reset();
+    const rendered = renderWish(savedWish);
+    const previous = wishList.querySelector(`[data-wish-id="${savedWish.id}"]`);
+
+    if (previous) previous.replaceWith(rendered);
+    else wishList.append(rendered);
+
+    resetWishEditor();
     wishStatus.textContent = message;
 });

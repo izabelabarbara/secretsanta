@@ -71,7 +71,15 @@
                 <small id="wish-photo-help">JPEG, PNG, or WebP, up to 5 MiB.</small>
             </p>
 
+            <p id="remove-photo-option" hidden>
+                <label>
+                    <input id="remove-wish-photo" type="checkbox">
+                    Remove current photo
+                </label>
+            </p>
+
             <button type="submit">Add wish</button>
+            <button id="cancel-wish-edit" type="button" hidden>Cancel</button>
         </form>
 
         <p id="wish-status" role="status"></p>
