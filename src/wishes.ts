@@ -89,10 +89,10 @@ export async function wishes(request: Request, db: D1Database): Promise<Response
     }
 
     const wish = await db.prepare(`
-    INSERT INTO wishes (participant_id, description, link, comment, photo_key IS NOT NULL AS has_photo)
+    INSERT INTO wishes (participant_id, description, link, comment)
     VALUES (?, ?, ?, ?)
-    RETURNING id, description, link, comment
-  `).bind(
+    RETURNING id, description, link, comment, 0 AS has_photo
+    `).bind(
         participant.id,
         description.trim(),
         normalizedLink,

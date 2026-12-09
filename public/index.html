@@ -46,6 +46,18 @@
                 <textarea id="wish-comment" name="comment" rows="3"></textarea>
             </p>
 
+            <p>
+                <label for="wish-photo">Photo (optional)</label><br>
+                <input
+                        id="wish-photo"
+                        name="photo"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        aria-describedby="wish-photo-help"
+                >
+                <small id="wish-photo-help">JPEG, PNG, or WebP, up to 5 MiB.</small>
+            </p>
+
             <button type="submit">Add wish</button>
         </form>
 

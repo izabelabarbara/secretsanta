@@ -231,8 +231,28 @@ wishForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (addWishButton.disabled) return;
 
+    const fields = new FormData(wishForm);
+    const photo = document.querySelector("#wish-photo").files[0];
+
+    if (photo && photo.size === 0) {
+        wishStatus.textContent = "The selected photo is empty.";
+        return;
+    }
+
+    if (photo && photo.size > 5 * 1024 * 1024) {
+        wishStatus.textContent = "Choose a photo of 5 MiB or less.";
+        return;
+    }
+
     const { signal } = sessionView;
-    const payload = Object.fromEntries(new FormData(wishForm));
+    const payload = {
+        description: fields.get("description"),
+        link: fields.get("link"),
+        comment: fields.get("comment"),
+    };
+
+    let savedWish = null;
+    let message = "Wish added.";
 
     addWishButton.disabled = true;
     wishStatus.textContent = "Saving your wish…";
@@ -251,23 +271,52 @@ wishForm.addEventListener("submit", async (event) => {
         }
 
         const result = await response.json();
-        if (signal.aborted) return;
-
         if (!response.ok) {
             wishStatus.textContent = result.message ?? "Could not save your wish.";
             return;
         }
 
-        wishList.append(renderWish(result.wish));
-        wishForm.reset();
-        wishStatus.textContent = "Wish added.";
-        document.querySelector("#wish-description").focus();
+        savedWish = result.wish;
+
+        if (photo) {
+            wishStatus.textContent = "Wish saved. Uploading your photo…";
+
+            const upload = await fetch(`/api/me/wishes/${savedWish.id}/photo`, {
+                method: "PUT",
+                body: photo,
+                signal,
+            });
+
+            if (upload.status === 401) {
+                await loadSession();
+                return;
+            }
+
+            if (upload.ok) {
+                savedWish.has_photo = 1;
+                message = "Wish and photo added.";
+            } else {
+                const problem = await upload.json().catch(() => null);
+                message = `Wish saved. ${problem?.message ?? "Could not upload the photo."}`;
+            }
+        }
     } catch {
-        if (!signal.aborted) {
+        if (signal.aborted) return;
+
+        if (!savedWish) {
             wishStatus.textContent =
                 "Could not confirm the save. Refresh to check your list before trying again.";
+            return;
         }
+
+        message = "Wish saved. Refresh to check whether the photo uploaded.";
     } finally {
         if (!signal.aborted) addWishButton.disabled = false;
     }
+
+    if (signal.aborted) return;
+
+    wishList.append(renderWish(savedWish));
+    wishForm.reset();
+    wishStatus.textContent = message;
 });
