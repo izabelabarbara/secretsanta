@@ -1,6 +1,6 @@
 import { register } from "./register";
 import { login } from "./login";
-import { me } from "./session";
+import { logout, me } from "./session";
 
 export default {
     async fetch(request: Request, env: Env): Promise<Response> {
@@ -9,6 +9,7 @@ export default {
         if (pathname === "/api/register") return register(request, env);
         if (pathname === "/api/login") return login(request, env);
         if (pathname === "/api/me") return me(request, env.DB);
+        if (pathname === "/api/logout") return logout(request, env.DB);
 
         if (request.method === "GET" && pathname === "/api/health") {
             return Response.json({ ok: true });
