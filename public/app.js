@@ -17,6 +17,9 @@ const wishDescription = document.querySelector("#wish-description");
 const wishLink = document.querySelector("#wish-link");
 const wishComment = document.querySelector("#wish-comment");
 const wishPhoto = document.querySelector("#wish-photo");
+const maxWishPhotoBytes = 5 * 1024 * 1024;
+const wishPhotoHelp = document.querySelector("#wish-photo-help");
+const defaultPhotoHelp = wishPhotoHelp.textContent;
 const removePhotoOption = document.querySelector("#remove-photo-option");
 const removeWishPhoto = document.querySelector("#remove-wish-photo");
 const cancelWishEdit = document.querySelector("#cancel-wish-edit");
@@ -39,6 +42,36 @@ const photoDialog = document.querySelector("#wish-photo-dialog");
 const enlargedPhoto = document.querySelector("#enlarged-wish-photo");
 
 let pendingDeletion = null;
+
+wishPhotoHelp.setAttribute("aria-live", "polite");
+
+function validateWishPhoto() {
+    const file = wishPhoto.files[0];
+    let message = "";
+
+    if (file && file.size > maxWishPhotoBytes) {
+        const size = (file.size / (1024 * 1024)).toLocaleString(undefined, {
+            maximumFractionDigits: 2,
+        });
+        message = `This photo is too large (${size} MiB). Choose a photo of 5 MiB or less.`;
+    } else if (file && file.size === 0) {
+        message = "This photo file is empty. Choose another photo.";
+    }
+
+    wishPhoto.setCustomValidity(message);
+    wishPhoto.setAttribute("aria-invalid", String(Boolean(message)));
+    wishPhotoHelp.textContent = message || defaultPhotoHelp;
+
+    return message === "";
+}
+
+wishPhoto.addEventListener("change", validateWishPhoto);
+
+wishForm.addEventListener("reset", () => {
+    wishPhoto.setCustomValidity("");
+    wishPhoto.removeAttribute("aria-invalid");
+    wishPhotoHelp.textContent = defaultPhotoHelp;
+});
 
 function openWishEditor(wish = null) {
     if (addWishButton.disabled) return;
@@ -365,7 +398,10 @@ wishPhoto.addEventListener("change", () => {
 });
 
 removeWishPhoto.addEventListener("change", () => {
-    if (removeWishPhoto.checked) wishPhoto.value = "";
+    if (removeWishPhoto.checked) {
+        wishPhoto.value = "";
+        validateWishPhoto();
+    }
 });
 
 async function loadSession() {
@@ -461,8 +497,6 @@ logoutButton.addEventListener("click", async () => {
     }
 });
 
-window.addEventListener("pageshow", loadSession);
-
 wishForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (addWishButton.disabled) return;
@@ -470,11 +504,10 @@ wishForm.addEventListener("submit", async (event) => {
     const id = editingWishId;
     const photo = wishPhoto.files[0];
 
-    if (photo && (photo.size === 0 || photo.size > 5 * 1024 * 1024)) {
-        wishStatus.textContent = "Choose a non-empty photo of 5 MiB or less.";
+    if (!validateWishPhoto()) {
+        wishPhoto.reportValidity();
         return;
     }
-
     const payload = {
         description: wishDescription.value,
         link: wishLink.value,
