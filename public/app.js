@@ -1,3 +1,5 @@
+import { setMessage } from "./i18n.js";
+
 const form = document.querySelector("#login-form");
 const button = form.querySelector("button");
 const statusText = document.querySelector("#status");
@@ -424,13 +426,13 @@ async function loadSession() {
     resetWishEditor();
     wishForm.inert = false;
     addWishButton.disabled = true;
-    statusText.textContent = "Checking your session…";
+    setMessage(statusText, "session.checking");
 
     try {
         const response = await fetch("/api/me", { cache: "no-store", signal });
 
         if (response.status === 401) {
-            statusText.textContent = "";
+            setMessage(statusText, null);
             form.hidden = false;
             return;
         }
@@ -439,14 +441,14 @@ async function loadSession() {
         const participant = await response.json();
         if (signal.aborted) return;
 
-        statusText.textContent = `Signed in as ${participant.username}.`;
+        setMessage(statusText, "session.signedInAs", { username: participant.username });
         logoutButton.hidden = false;
         selectWishlistTab(myWishlistTab);
         wishlistTabs.hidden = false;
         await loadWishes(signal);
     } catch {
         if (!signal.aborted) {
-            statusText.textContent = "Could not check your session. Refresh to try again.";
+            setMessage(statusText, "session.checkFailed");
         }
     }
 }
@@ -456,7 +458,7 @@ form.addEventListener("submit", async (event) => {
     if (button.disabled) return;
 
     button.disabled = true;
-    statusText.textContent = "Signing in…";
+    setMessage(statusText, "login.signingIn");
 
     try {
         const response = await fetch("/api/login", {
@@ -466,15 +468,20 @@ form.addEventListener("submit", async (event) => {
         });
 
         if (!response.ok) {
-            const result = await response.json();
-            statusText.textContent = result.message;
+            const errorKeys = {
+                400: "login.invalidInput",
+                401: "login.invalidCredentials",
+                429: "login.rateLimited",
+            };
+
+            setMessage(statusText, errorKeys[response.status] ?? "login.failed");
             return;
         }
 
         form.reset();
         await loadSession();
     } catch {
-        statusText.textContent = "Could not reach the server. Try again.";
+        setMessage(statusText, "login.networkError");
     } finally {
         button.disabled = false;
     }
@@ -491,7 +498,7 @@ logoutButton.addEventListener("click", async () => {
 
         await loadSession();
     } catch {
-        statusText.textContent = "Could not confirm sign-out. Please try again.";
+        setMessage(statusText, "session.signOutFailed");
     } finally {
         logoutButton.disabled = false;
     }
