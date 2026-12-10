@@ -22,7 +22,7 @@ main {
     width: min(100% - 2rem, 68rem);
     min-height: 100svh;
     margin-inline: auto;
-    padding-block: clamp(1.5rem, 5vw, 4rem) 1.5rem;
+    padding-block: clamp(1.5rem, 1vw, 4rem) 1.5rem;
     display: flex;
     flex-direction: column;
 }
@@ -377,7 +377,7 @@ main:has(> #login-form:not([hidden])) > :is(h1, #status) {
     align-self: flex-end;
     display: inline-flex;
     gap: .2rem;
-    margin-bottom: 1rem;
+    margin-bottom: 6px;
     padding: .2rem;
     border: 1px solid var(--line);
     border-radius: .8rem;
