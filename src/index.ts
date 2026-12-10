@@ -10,7 +10,7 @@ export default {
     async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
         const { pathname } = new URL(request.url);
         if (pathname === "/api/register") return register(request, env);
-        if (pathname === "api/forgot-password" || pathname === "/api/reset-password") {
+        if (pathname === "/api/forgot-password" || pathname === "/api/reset-password") {
             return passwordReset(request, env, ctx);
         }
         if (pathname === "/api/login") return login(request, env);
