@@ -77,45 +77,49 @@
 
     <dialog id="wish-editor-dialog" aria-labelledby="wish-editor-title">
         <div class="dialog-heading">
-            <h2 id="wish-editor-title">Add a wish</h2>
+            <h2 id="wish-editor-title" data-i18n="wish.addTitle">Add a wish</h2>
             <button type="button" class="close-button" data-dismiss
                     aria-label="Close wish editor">×</button>
         </div>
 
         <form id="wish-form">
             <p>
-                <label for="wish-description">Gift idea</label>
+                <label for="wish-description" data-i18n="wish.description">Gift idea</label>
                 <input id="wish-description" name="description" type="text" required>
             </p>
 
             <p>
-                <label for="wish-link">Link (optional)</label>
+                <label for="wish-link" data-i18n="wish.link">Link (optional)</label>
                 <input id="wish-link" name="link" type="text" inputmode="url">
             </p>
 
             <p>
-                <label for="wish-comment">Comment (optional)</label>
+                <label for="wish-comment" data-i18n="wish.comment">Comment (optional)</label>
                 <textarea id="wish-comment" name="comment" rows="3"></textarea>
             </p>
 
             <p>
-                <label for="wish-photo">Photo (optional)</label>
+                <label for="wish-photo" data-i18n="wish.photo">Photo (optional)</label>
                 <input id="wish-photo" name="photo" type="file"
                        accept="image/jpeg,image/png,image/webp"
                        aria-describedby="wish-photo-help">
-                <small id="wish-photo-help">JPEG, PNG, or WebP, up to 5 MiB.</small>
+                <small id="wish-photo-help" data-i18n="photo.help">JPEG, PNG, or WebP, up to 5 MiB.</small>
             </p>
 
             <p id="remove-photo-option" hidden>
                 <label>
-                    <input id="remove-wish-photo" type="checkbox">
+                    <input id="remove-wish-photo" type="checkbox" data-i18n="photo.remove">
                     Remove current photo
                 </label>
             </p>
 
             <div class="dialog-actions">
-                <button id="cancel-wish-edit" type="button">Cancel</button>
-                <button type="submit">Add wish</button>
+                <button id="cancel-wish-edit" type="button" data-i18n="common.cancel">
+                    Cancel
+                </button>
+                <button type="submit" data-i18n="wish.add">
+                    Add wish
+                </button>
             </div>
         </form>
 
@@ -124,12 +128,14 @@
 
     <dialog id="delete-wish-dialog" aria-labelledby="delete-wish-title"
             aria-describedby="delete-wish-description">
-        <h2 id="delete-wish-title">Delete this wish?</h2>
+        <h2 id="delete-wish-title" data-i18n="wish.deleteTitle">
+            Delete this wish?
+        </h2>
         <p id="delete-wish-description"></p>
 
         <div class="dialog-actions">
             <button type="button" data-dismiss autofocus>Cancel</button>
-            <button id="confirm-delete-wish" type="button" class="danger-button">
+            <button id="confirm-delete-wish" type="button" class="danger-button" data-i18n="wish.delete">
                 Delete wish
             </button>
         </div>
