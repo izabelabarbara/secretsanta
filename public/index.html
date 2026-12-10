@@ -32,7 +32,7 @@
                    autocomplete="current-password" required>
         </p>
 
-        <button type="submit" data-i18n="login.submit">Sign in</button>
+        <button type="submit" class="primary-button" data-i18n="login.submit">Sign in</button>
         <p>
             <a href="/password-reset" data-i18n="login.forgotPassword">Forgot password?</a>
         </p>
@@ -41,12 +41,12 @@
     <p id="status" role="status" data-i18n="session.checking">Checking your session…</p>
 
     <div id="wishlist-tabs" role="tablist" aria-label="Wishlists" hidden>
-        <button id="my-wishlist-tab" type="button" role="tab"
+        <button id="my-wishlist-tab" type="button" role="tab" data-i18n="wish.mine"
                 aria-selected="true" aria-controls="wishlist">
             My wishlist
         </button>
 
-        <button id="family-wishes-tab" type="button" role="tab"
+        <button id="family-wishes-tab" type="button" role="tab" data-i18n="family.title"
                 aria-selected="false" aria-controls="family-wishlists" tabindex="-1">
             Family wishes
         </button>
@@ -54,9 +54,9 @@
 
     <section id="wishlist" role="tabpanel" aria-labelledby="my-wishlist-tab" hidden>
         <div class="wishlist-heading">
-            <h2>My wishlist</h2>
+            <h2 data-i18n="wish.mine">My wishlist</h2>
 
-            <button id="open-add-wish" class="primary-button" type="button"
+            <button id="open-add-wish" class="primary-button" type="button" data-i18n="wish.add"
                     aria-haspopup="dialog" aria-controls="wish-editor-dialog">
                 Add wish
             </button>
@@ -70,7 +70,7 @@
     </section>
 
     <section id="family-wishlists" role="tabpanel" aria-labelledby="family-wishes-tab" hidden>
-        <h2>Family wishes</h2>
+        <h2 data-i18n="family.title">Family wishes</h2>
         <p id="family-status" role="status"></p>
         <div id="family-lists"></div>
     </section>
