@@ -15,4 +15,12 @@ export default {
     "session.checkFailed": "Could not check your session. Refresh to try again.",
     "session.signOut": "Sign out",
     "session.signOutFailed": "Could not confirm sign-out. Please try again.",
+
+    "wish.edit": "Edit wish",
+    "wish.saveChanges": "Save changes",
+    "wish.editing": "Editing “{description}”.",
+    "wish.deletePrompt": "Remove “{description}” from your wishlist?",
+    "wish.viewGift": "View gift",
+    "wish.empty": "Your wishlist is empty.",
+    "wish.deleted": "Wish deleted.",
 };

@@ -15,4 +15,12 @@ export default {
     "session.checkFailed": "Nie udało się sprawdzić sesji. Odśwież stronę.",
     "session.signOut": "Wyloguj się",
     "session.signOutFailed": "Nie udało się potwierdzić wylogowania. Spróbuj ponownie.",
+
+    "wish.edit": "Edytuj życzenie",
+    "wish.saveChanges": "Zapisz zmiany",
+    "wish.editing": "Edytujesz życzenie „{description}”.",
+    "wish.deletePrompt": "Czy chcesz usunąć życzenie „{description}” ze swojej listy?",
+    "wish.viewGift": "Zobacz prezent",
+    "wish.empty": "Twoja lista życzeń jest pusta.",
+    "wish.deleted": "Usunięto życzenie.",
 };
