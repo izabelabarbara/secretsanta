@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Secret Santa</title>
+    <link rel="stylesheet" href="/wishlist.css">
     <script src="/app.js" defer></script>
 </head>
 <body>
@@ -15,60 +16,82 @@
             <label for="identifier">Username or email</label>
             <input id="identifier" name="identifier" autocomplete="username" required>
         </p>
+
         <p>
             <label for="password">Password</label>
             <input id="password" name="password" type="password"
                    autocomplete="current-password" required>
         </p>
+
         <button type="submit">Sign in</button>
         <p><a href="/password-reset">Forgot password?</a></p>
     </form>
 
     <p id="status" role="status">Checking your session…</p>
 
-    <button id="logout-button" type="button" hidden>Sign out</button>
-
     <div id="wishlist-tabs" role="tablist" aria-label="Wishlists" hidden>
-        <button type="button" id="my-wishlist-tab" role="tab"
+        <button id="my-wishlist-tab" type="button" role="tab"
                 aria-selected="true" aria-controls="wishlist">
             My wishlist
         </button>
-        <button type="button" id="family-wishes-tab" role="tab"
+
+        <button id="family-wishes-tab" type="button" role="tab"
                 aria-selected="false" aria-controls="family-wishlists" tabindex="-1">
             Family wishes
         </button>
     </div>
 
     <section id="wishlist" role="tabpanel" aria-labelledby="my-wishlist-tab" hidden>
-        <h2>My wishlist</h2>
+        <div class="wishlist-heading">
+            <h2>My wishlist</h2>
 
-        <ul id="wish-list"></ul>
+            <button id="open-add-wish" class="primary-button" type="button"
+                    aria-haspopup="dialog" aria-controls="wish-editor-dialog">
+                Add wish
+            </button>
+        </div>
+
+        <div id="wish-page-feedback">
+            <p id="wish-status" role="status"></p>
+        </div>
+
+        <ul id="wish-list" class="wish-grid"></ul>
+    </section>
+
+    <section id="family-wishlists" role="tabpanel" aria-labelledby="family-wishes-tab" hidden>
+        <h2>Family wishes</h2>
+        <p id="family-status" role="status"></p>
+        <div id="family-lists"></div>
+    </section>
+
+    <dialog id="wish-editor-dialog" aria-labelledby="wish-editor-title">
+        <div class="dialog-heading">
+            <h2 id="wish-editor-title">Add a wish</h2>
+            <button type="button" class="close-button" data-dismiss
+                    aria-label="Close wish editor">×</button>
+        </div>
 
         <form id="wish-form">
             <p>
-                <label for="wish-description">Gift idea</label><br>
+                <label for="wish-description">Gift idea</label>
                 <input id="wish-description" name="description" type="text" required>
             </p>
 
             <p>
-                <label for="wish-link">Link (optional)</label><br>
+                <label for="wish-link">Link (optional)</label>
                 <input id="wish-link" name="link" type="text" inputmode="url">
             </p>
 
             <p>
-                <label for="wish-comment">Comment (optional)</label><br>
+                <label for="wish-comment">Comment (optional)</label>
                 <textarea id="wish-comment" name="comment" rows="3"></textarea>
             </p>
 
             <p>
-                <label for="wish-photo">Photo (optional)</label><br>
-                <input
-                        id="wish-photo"
-                        name="photo"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        aria-describedby="wish-photo-help"
-                >
+                <label for="wish-photo">Photo (optional)</label>
+                <input id="wish-photo" name="photo" type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       aria-describedby="wish-photo-help">
                 <small id="wish-photo-help">JPEG, PNG, or WebP, up to 5 MiB.</small>
             </p>
 
@@ -79,18 +102,37 @@
                 </label>
             </p>
 
-            <button type="submit">Add wish</button>
-            <button id="cancel-wish-edit" type="button" hidden>Cancel</button>
+            <div class="dialog-actions">
+                <button id="cancel-wish-edit" type="button">Cancel</button>
+                <button type="submit">Add wish</button>
+            </div>
         </form>
 
-        <p id="wish-status" role="status"></p>
-    </section>
+        <div id="wish-editor-feedback"></div>
+    </dialog>
 
-    <section id="family-wishlists" role="tabpanel" aria-labelledby="family-wishes-tab" hidden>
-        <h2>Family wishes</h2>
-        <p id="family-status" role="status"></p>
-        <div id="family-lists"></div>
-    </section>
+    <dialog id="delete-wish-dialog" aria-labelledby="delete-wish-title"
+            aria-describedby="delete-wish-description">
+        <h2 id="delete-wish-title">Delete this wish?</h2>
+        <p id="delete-wish-description"></p>
+
+        <div class="dialog-actions">
+            <button type="button" data-dismiss autofocus>Cancel</button>
+            <button id="confirm-delete-wish" type="button" class="danger-button">
+                Delete wish
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="wish-photo-dialog" aria-label="Enlarged wish photo">
+        <button type="button" class="close-button" data-dismiss
+                aria-label="Close enlarged photo" autofocus>×</button>
+        <img id="enlarged-wish-photo" alt="">
+    </dialog>
+
+    <footer class="account-footer">
+        <button id="logout-button" type="button" hidden>Sign out</button>
+    </footer>
 </main>
 </body>
 </html>

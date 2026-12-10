@@ -25,29 +25,82 @@ let editingWishId = null;
 let familyRequest = null;
 let sessionView = new AbortController();
 
+const openAddWish = document.querySelector("#open-add-wish");
+const editorDialog = document.querySelector("#wish-editor-dialog");
+const editorTitle = document.querySelector("#wish-editor-title");
+const editorFeedback = document.querySelector("#wish-editor-feedback");
+const pageFeedback = document.querySelector("#wish-page-feedback");
+
+const deleteDialog = document.querySelector("#delete-wish-dialog");
+const deleteDescription = document.querySelector("#delete-wish-description");
+const confirmDelete = document.querySelector("#confirm-delete-wish");
+
+const photoDialog = document.querySelector("#wish-photo-dialog");
+const enlargedPhoto = document.querySelector("#enlarged-wish-photo");
+
+let pendingDeletion = null;
+
+function openWishEditor(wish = null) {
+    if (addWishButton.disabled) return;
+
+    resetWishEditor();
+    wishStatus.textContent = "";
+    editorFeedback.append(wishStatus);
+    editorTitle.textContent = wish ? "Edit wish" : "Add a wish";
+    editorDialog.showModal();
+
+    if (wish) startWishEdit(wish);
+    cancelWishEdit.hidden = false;
+    cancelWishEdit.textContent = "Cancel";
+    wishDescription.focus();
+}
+
+function closeWishEditor() {
+    editorDialog.close();
+    pageFeedback.append(wishStatus);
+    resetWishEditor();
+}
+
+openAddWish.addEventListener("click", () => openWishEditor());
+
+function cancelEditor() {
+    if (wishForm.inert) return;
+    wishStatus.textContent = "";
+    closeWishEditor();
+}
+
+editorDialog.querySelector("[data-dismiss]").addEventListener("click", cancelEditor);
+editorDialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    cancelEditor();
+});
+
+cancelWishEdit.addEventListener("click", cancelEditor);
+
 function renderWish(wish) {
     const item = renderWishDetails(wish);
     item.dataset.wishId = String(wish.id);
 
     if (wish.has_photo) {
-        const image = document.createElement("img");
-        image.src = `/api/me/wishes/${wish.id}/photo`;
-        image.alt = `Photo for ${wish.description}`;
-        image.loading = "lazy";
-        image.style.maxWidth = "min(100%, 20rem)";
-        image.style.height = "auto";
-        item.append(image);
+        item.append(makeWishPhotoButton(wish, `/api/me/wishes/${wish.id}/photo`));
     }
 
     const edit = document.createElement("button");
+    edit.dataset.edit = "";
     edit.type = "button";
     edit.textContent = "Edit wish";
-    edit.addEventListener("click", () => startWishEdit(wish));
+    edit.addEventListener("click", () => openWishEditor(wish));
 
     const remove = document.createElement("button");
     remove.type = "button";
     remove.textContent = "Delete wish";
-    remove.addEventListener("click", () => deleteWish(wish, item));
+    remove.addEventListener("click", () => {
+        if (addWishButton.disabled) return;
+
+        pendingDeletion = { wish, item };
+        deleteDescription.textContent = `“${wish.description}” will be removed from your wishlist.`;
+        deleteDialog.showModal();
+    });
 
     const controls = document.createElement("p");
     controls.append(edit, " ", remove);
@@ -57,7 +110,6 @@ function renderWish(wish) {
 
 async function deleteWish(wish, item) {
     if (addWishButton.disabled) return;
-    if (!window.confirm(`Delete “${wish.description}” from your wishlist?`)) return;
 
     const { signal } = sessionView;
     addWishButton.disabled = true;
@@ -126,13 +178,10 @@ function renderFamilyWish(wish, participantId) {
     const item = renderWishDetails(wish);
 
     if (wish.has_photo) {
-        const image = document.createElement("img");
-        image.src = `/api/participants/${participantId}/wishes/${wish.id}/photo`;
-        image.alt = `Photo for ${wish.description}`;
-        image.loading = "lazy";
-        image.style.maxWidth = "min(100%, 20rem)";
-        image.style.height = "auto";
-        item.append(image);
+        item.append(makeWishPhotoButton(
+            wish,
+            `/api/participants/${participantId}/wishes/${wish.id}/photo`
+        ));
     }
 
     return item;
@@ -311,11 +360,6 @@ function startWishEdit(wish) {
     wishDescription.focus();
 }
 
-cancelWishEdit.addEventListener("click", () => {
-    resetWishEditor();
-    wishStatus.textContent = "";
-});
-
 wishPhoto.addEventListener("change", () => {
     if (wishPhoto.files.length) removeWishPhoto.checked = false;
 });
@@ -325,6 +369,9 @@ removeWishPhoto.addEventListener("change", () => {
 });
 
 async function loadSession() {
+    if (editorDialog.open) closeWishEditor();
+    if (deleteDialog.open) deleteDialog.close();
+    if (photoDialog.open) photoDialog.close();
     sessionView.abort();
     sessionView = new AbortController();
     const { signal } = sessionView;
@@ -512,6 +559,59 @@ wishForm.addEventListener("submit", async (event) => {
     if (previous) previous.replaceWith(rendered);
     else wishList.append(rendered);
 
-    resetWishEditor();
+    closeWishEditor();
     wishStatus.textContent = message;
+    rendered.querySelector("button[data-edit]")?.focus();
+});
+
+deleteDialog.querySelector("[data-dismiss]").addEventListener("click", () => {
+    deleteDialog.close();
+});
+
+deleteDialog.addEventListener("close", () => {
+    pendingDeletion = null;
+});
+
+confirmDelete.addEventListener("click", async () => {
+    const target = pendingDeletion;
+    if (!target) return;
+
+    pendingDeletion = null;
+    deleteDialog.close();
+
+    await deleteWish(target.wish, target.item);
+
+    if (!target.item.isConnected && !wishlist.hidden) {
+        openAddWish.focus();
+    }
+});
+
+function makeWishPhotoButton(wish, photoUrl) {
+    const image = document.createElement("img");
+    image.src = photoUrl;
+    image.alt = `Photo of ${wish.description}`;
+    image.loading = "lazy";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "wish-photo-button";
+    trigger.setAttribute("aria-label", `Enlarge photo of ${wish.description}`);
+    trigger.append(image);
+
+    trigger.addEventListener("click", () => {
+        enlargedPhoto.src = image.currentSrc || image.src;
+        enlargedPhoto.alt = image.alt;
+        photoDialog.showModal();
+    });
+
+    return trigger;
+}
+
+photoDialog.querySelector("[data-dismiss]").addEventListener("click", () => {
+    photoDialog.close();
+});
+
+photoDialog.addEventListener("close", () => {
+    enlargedPhoto.removeAttribute("src");
+    enlargedPhoto.alt = "";
 });
