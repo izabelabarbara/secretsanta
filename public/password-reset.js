@@ -1,3 +1,5 @@
+import { setMessage } from "./i18n.js";
+
 const requestForm = document.querySelector("#request-form");
 const passwordForm = document.querySelector("#password-form");
 const statusText = document.querySelector("#reset-status");
@@ -57,8 +59,13 @@ requestForm.addEventListener("submit", async (event) => {
             body: JSON.stringify({ identifier: requestForm.elements.identifier.value }),
         });
         const data = await response.json();
-        statusText.textContent = data.message;
-        if (response.ok) requestForm.hidden = true;
+
+        if (response.ok) {
+            setMessage(statusText, "reset.sent");
+            requestForm.hidden = true;
+        } else {
+            statusText.textContent = data.message;
+        }
     } catch {
         statusText.textContent = "Could not confirm your request. Check your inbox or try again.";
     } finally {

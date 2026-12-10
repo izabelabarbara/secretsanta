@@ -1,8 +1,23 @@
+import { setMessage } from "./i18n.js";
+
 const form = document.querySelector("form");
 const loginLink = document.querySelector("#registration-login");
 const statusText = document.querySelector('[role="status"]');
 const token = new URLSearchParams(location.hash.slice(1)).get("invite");
 history.replaceState(null, "", location.pathname);
+
+const registrationMessages = new Map([
+  ["Your account is ready.", "register.ready"],
+  ["That username is taken. Choose another.", "register.taken"],
+  ["This invitation has expired or has already been used.", "register.expired"],
+  ["Use 3–32 letters, digits or underscores for your username.", "register.usernameRule"],
+  ["Use a password of 15–128 characters.", "reset.rule"],
+  ["Use the registration page on this site.", "register.useRegistrationPage"],
+  ["Expected JSON.", "register.expectedJson"],
+  ["The form is empty.", "register.emptyForm"],
+  ["The form is too large.", "register.formTooLarge"],
+  ["Invalid form.", "register.invalidForm"],
+]);
 
 function reloadNewInvitation() {
   if (!location.hash) return false;
@@ -11,6 +26,7 @@ function reloadNewInvitation() {
   location.reload();
   return true;
 }
+
 window.addEventListener("hashchange", reloadNewInvitation);
 
 const recipient = document.createElement("p");
@@ -19,28 +35,35 @@ form.prepend(recipient);
 async function checkInvitation() {
   loginLink.hidden = true;
   form.hidden = true;
+
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
-    statusText.textContent = "Open your original invitation link to register.";
+    setMessage(statusText, "register.open");
     return;
   }
-  statusText.textContent = "Checking your invitation…";
+
+  setMessage(statusText, "register.checking");
+
   try {
     const response = await fetch("/api/register", {
       headers: { Authorization: "Bearer " + token },
       cache: "no-store",
     });
+
     if (response.status === 410) {
-      statusText.textContent = "This invitation has expired or has already been used.";
+      setMessage(statusText, "register.expired");
       return;
     }
+
     if (response.status !== 200) throw new Error("Invitation lookup failed");
+
     const invitation = await response.json();
     if (typeof invitation.email !== "string") throw new Error("Missing invitation email");
-    recipient.textContent = "Creating an account for " + invitation.email;
-    statusText.textContent = "";
+
+    setMessage(recipient, "register.forEmail", { email: invitation.email });
+    setMessage(statusText, null);
     form.hidden = false;
   } catch {
-    statusText.textContent = "Could not check the invitation. Reopen your link to try again.";
+    setMessage(statusText, "register.checkFailed");
   }
 }
 
@@ -49,30 +72,31 @@ window.addEventListener("pageshow", checkInvitation);
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (reloadNewInvitation() || form.hidden) return;
+
   const button = form.querySelector("button");
   button.disabled = true;
-  statusText.textContent = "Creating your account…";
+  setMessage(statusText, "register.creating");
+
   try {
     const response = await fetch("/api/register", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify(Object.fromEntries(new FormData(form))),
     });
+
     const data = await response.json();
-    statusText.textContent = data.message;
+    const messageKey = registrationMessages.get(data.message)
+        ?? (response.ok ? "register.ready" : "register.failed");
+
+    setMessage(statusText, messageKey);
     loginLink.hidden = !response.ok;
 
     if (response.ok || response.status === 410) {
       form.reset();
       form.hidden = true;
     }
-
-    if (response.ok || response.status === 410) {
-      form.reset();
-      form.hidden = true;
-    }
   } catch {
-    statusText.textContent = "Could not confirm registration. Try again.";
+    setMessage(statusText, "register.failed");
   } finally {
     button.disabled = false;
   }

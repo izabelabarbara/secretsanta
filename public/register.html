@@ -5,20 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Accept invitation · Secret Santa</title>
-  <script src="/register.js" defer></script>
+  <link rel="stylesheet" href="/wishlist.css">
+  <script type="module" src="/register.js"></script>
 </head>
 <body>
   <main>
-    <h1>Join Secret Santa</h1>
-    <form hidden method="post" autocomplete="on">
-      <p><label>Choose a username <input name="username" autocomplete="username" required
-        pattern="[A-Za-z0-9_]{3,32}" title="3–32 letters, digits or underscores"></label></p>
-      <p><label>Choose a password <input type="password" name="password" autocomplete="new-password" required></label></p>
-      <p>Use 15–128 characters for your password.</p>
-      <button>Create account</button>
+    <div class="language-switch" role="group" aria-label="Language">
+      <button type="button" lang="en" data-language="en" aria-pressed="false">
+        English
+      </button>
+      <button type="button" lang="pl" data-language="pl" aria-pressed="false">
+        Polski
+      </button>
+    </div>
+
+    <h1 data-i18n="register.heading">Join Secret Santa</h1>
+    <form id="registration-form" hidden method="post" autocomplete="on">
+      <p>
+        <label data-i18n="register.username">Choose a username</label>
+        <input name="username" autocomplete="username" required
+        pattern="[A-Za-z0-9_]{3,32}" title="3–32 letters, digits or underscores">
+      </p>
+      <p>
+        <label data-i18n="register.password">Choose a password</label>
+        <label>
+          <input type="password" name="password" autocomplete="new-password" required>
+        </label>
+      </p>
+      <p data-i18n="reset.rule">Use 15–128 characters for your password.</p>
+      <button data-i18n="register.create">Create account</button>
     </form>
     <p role="status" aria-live="polite"></p>
-    <a id="registration-login" href="/" hidden>Log in</a>
+    <a id="registration-login" class="primary-button" href="/" data-i18n="login.submit" hidden>Log in</a>
     <noscript>Enable JavaScript to accept your invitation.</noscript>
   </main>
 </body>
