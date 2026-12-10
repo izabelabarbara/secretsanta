@@ -9,7 +9,7 @@ function reply(status: number, message: string): Response {
   return Response.json({ message }, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-async function hashPassword(password: string): Promise<string> {
+export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
   const N = 16384, r = 8, p = 5;
   const key = await new Promise<Buffer>((resolve, reject) => {

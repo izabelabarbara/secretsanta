@@ -88,10 +88,16 @@ export async function login(request: Request, env: Env): Promise<Response> {
   const token = randomBytes(32).toString("base64url");
   const digest = createHash("sha256").update(token).digest("hex");
   const expiresAt = new Date(Date.now() + SESSION_SECONDS * 1000).toISOString();
-  await env.DB.prepare(
-    "INSERT INTO sessions (token_digest, participant_id, expires_at) VALUES (?, ?, ?)"
-  ).bind(digest, account.id, expiresAt).run();
+    const session = await env.DB.prepare(`
+      INSERT INTO sessions (token_digest, participant_id, expires_at)
+      SELECT ?, id, ?
+      FROM participants
+      WHERE id = ? AND password_hash = ?
+    `).bind(digest, expiresAt, account.id, account.password_hash).run();
 
+    if (session.meta.changes !== 1) {
+        return reply(401, "Incorrect username, email, or password.");
+    }
   return reply(200, "Signed in.", {
     "Set-Cookie": `__Host-santa_session=${token}; Path=/; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Lax`,
   });
