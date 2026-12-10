@@ -5,29 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Secret Santa</title>
     <link rel="stylesheet" href="/wishlist.css">
-    <script src="/app.js" defer></script>
+    <script type="module" src="/app.js"></script>
 </head>
 <body>
 <main>
+    <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" lang="en" data-language="en" aria-pressed="false">
+            English
+        </button>
+        <button type="button" lang="pl" data-language="pl" aria-pressed="false">
+            Polski
+        </button>
+    </div>
+
     <h1>Secret Santa</h1>
 
     <form id="login-form" method="post" hidden>
         <p>
-            <label for="identifier">Username or email</label>
+            <label for="identifier" data-i18n="login.identifier">Username or email</label>
             <input id="identifier" name="identifier" autocomplete="username" required>
         </p>
 
         <p>
-            <label for="password">Password</label>
+            <label for="password" data-i18n="login.password">Password</label>
             <input id="password" name="password" type="password"
                    autocomplete="current-password" required>
         </p>
 
-        <button type="submit">Sign in</button>
-        <p><a href="/password-reset">Forgot password?</a></p>
+        <button type="submit" data-i18n="login.submit">Sign in</button>
+        <p>
+            <a href="/password-reset" data-i18n="login.forgotPassword">Forgot password?</a>
+        </p>
     </form>
 
-    <p id="status" role="status">Checking your session…</p>
+    <p id="status" role="status" data-i18n="session.checking">Checking your session…</p>
 
     <div id="wishlist-tabs" role="tablist" aria-label="Wishlists" hidden>
         <button id="my-wishlist-tab" type="button" role="tab"
@@ -131,7 +142,9 @@
     </dialog>
 
     <footer class="account-footer">
-        <button id="logout-button" type="button" hidden>Sign out</button>
+        <button id="logout-button" type="button" data-i18n="session.signOut" hidden>
+            Sign out
+        </button>
     </footer>
 </main>
 </body>
