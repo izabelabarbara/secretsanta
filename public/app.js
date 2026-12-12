@@ -106,7 +106,10 @@ function cancelEditor() {
 }
 
 editorDialog.querySelector("[data-dismiss]").addEventListener("click", cancelEditor);
+
 editorDialog.addEventListener("cancel", (event) => {
+    if (event.target !== editorDialog) return;
+
     event.preventDefault();
     cancelEditor();
 });
