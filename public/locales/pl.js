@@ -98,5 +98,14 @@ export default {
     "reset.mismatch": "Podane hasła się różnią.",
     "reset.saving": "Zapisywanie nowego hasła…",
     "reset.done": "Hasło zostało zmienione. Możesz się zalogować.",
-    "reset.saveFailed": "Nie udało się potwierdzić zmiany. Spróbuj zalogować się nowym hasłem."
+    "reset.saveFailed": "Nie udało się potwierdzić zmiany. Spróbuj zalogować się nowym hasłem.",
+
+    "note.add": "Dodaj notatkę",
+    "note.edit": "Edytuj notatkę",
+    "note.title": "Notatka dla Mikołaja",
+    "note.label": "Co chcesz przekazać swojemu Mikołajowi?",
+    "note.help": "Twoja rodzina zobaczy tę notatkę. Aby ją usunąć, zostaw puste pole.",
+    "note.save": "Zapisz notatkę",
+    "note.saving": "Zapisywanie notatki…",
+    "note.failed": "Nie udało się potwierdzić zapisu. Twój tekst nadal tu jest. Spróbuj ponownie."
 };

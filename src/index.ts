@@ -1,6 +1,6 @@
 import { register } from "./register";
 import { login } from "./login";
-import { logout, me } from "./session";
+import { logout, me, updateWishlistNote } from "./session";
 import { wishes } from "./wishes";
 import { wishPhoto } from "./wish-photo";
 import { familyWishlists } from "./family-wishlists";
@@ -15,6 +15,9 @@ export default {
         }
         if (pathname === "/api/login") return login(request, env);
         if (pathname === "/api/me") return me(request, env.DB);
+        if (pathname === "/api/me/wishlist-note") {
+            return updateWishlistNote(request, env.DB);
+        }
         if (pathname === "/api/logout") return logout(request, env.DB);
         if (pathname === "/api/me/wishes") return wishes(request, env);
 
