@@ -98,5 +98,14 @@ export default {
     "reset.mismatch": "The passwords do not match.",
     "reset.saving": "Saving your new password…",
     "reset.done": "Password changed. You can now sign in.",
-    "reset.saveFailed": "Could not confirm the change. Try signing in with your new password."
+    "reset.saveFailed": "Could not confirm the change. Try signing in with your new password.",
+
+    "note.add": "Add a note",
+    "note.edit": "Edit note",
+    "note.title": "Note for Santa",
+    "note.label": "What would you like your Santa to know?",
+    "note.help": "Your family can see this note. Leave it empty to remove it.",
+    "note.save": "Save note",
+    "note.saving": "Saving your note…",
+    "note.failed": "Could not confirm the save. Your text is still here. Try again."
 };

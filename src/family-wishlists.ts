@@ -38,7 +38,7 @@ export async function familyWishlists(
 
     if (participantId === undefined) {
         const { results } = await env.DB.prepare(`
-      SELECT id, username
+      SELECT id, username, wishlist_note
       FROM participants
       WHERE username IS NOT NULL AND id <> ?
       ORDER BY username COLLATE NOCASE, id
