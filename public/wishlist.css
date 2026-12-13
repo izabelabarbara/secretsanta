@@ -188,7 +188,8 @@ body:has(dialog[open]) { overflow: hidden; }
 .danger-button { background: var(--danger); color: white; }
 .danger-button:hover { background: #792d29; }
 
-#wish-form :is(input:not([type="checkbox"]), textarea) {
+#wish-form :is(input:not([type="checkbox"]), textarea),
+#note-input {
     display: block;
     width: 100%;
     margin-top: .3rem;
@@ -408,4 +409,12 @@ main:has(> #login-form:not([hidden])) > :is(h1, #status) {
 .reset-page .wishlist-heading > :is(h1, .language-switch) {
     margin: 0;
     align-self: center;
+}
+
+.wishlist-note {
+    padding: .75rem 1rem;
+    border-inline-start: 3px solid var(--green);
+    background: var(--paper);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }

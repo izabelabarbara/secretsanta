@@ -42,7 +42,69 @@ const confirmDelete = document.querySelector("#confirm-delete-wish");
 const photoDialog = document.querySelector("#wish-photo-dialog");
 const enlargedPhoto = document.querySelector("#enlarged-wish-photo");
 
+const myWishlistNote = document.querySelector("#my-wishlist-note");
+const openNoteEditor = document.querySelector("#open-note-editor");
+const noteDialog = document.querySelector("#note-dialog");
+const noteForm = document.querySelector("#note-form");
+const noteInput = document.querySelector("#note-input");
+const noteStatus = document.querySelector("#note-status");
+const cancelNote = document.querySelector("#cancel-note");
+
 let pendingDeletion = null;
+
+function showMyWishlistNote(note) {
+    myWishlistNote.textContent = note ?? "";
+    myWishlistNote.hidden = !note;
+    setMessage(openNoteEditor, note ? "note.edit" : "note.add");
+}
+
+openNoteEditor.addEventListener("click", () => {
+    noteInput.value = myWishlistNote.textContent;
+    setMessage(noteStatus, null);
+    noteDialog.showModal();
+    noteInput.focus();
+});
+
+cancelNote.addEventListener("click", () => noteDialog.close());
+
+noteDialog.addEventListener("cancel", (event) => {
+    if (noteForm.inert) event.preventDefault();
+});
+
+noteForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (noteForm.inert) return;
+
+    const { signal } = sessionView;
+    noteForm.inert = true;
+    setMessage(noteStatus, "note.saving");
+
+    try {
+        const response = await fetch("/api/me/wishlist-note", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ note: noteInput.value }),
+            signal,
+        });
+
+        if (signal.aborted) return;
+        if (response.status === 401) {
+            await loadSession();
+            return;
+        }
+        if (!response.ok) throw new Error("Wishlist note save failed");
+
+        const result = await response.json();
+        if (signal.aborted) return;
+
+        showMyWishlistNote(result.wishlist_note);
+        noteDialog.close();
+    } catch {
+        if (!signal.aborted) setMessage(noteStatus, "note.failed");
+    } finally {
+        if (!signal.aborted) noteForm.inert = false;
+    }
+});
 
 wishPhotoHelp.setAttribute("aria-live", "polite");
 
@@ -285,7 +347,16 @@ async function loadFamilyWishlists(signal) {
 
             heading.textContent = participant.username;
             setMessage(message, "family.loadingWishes");
-            group.append(heading, message);
+            group.append(heading);
+
+            if (participant.wishlist_note) {
+                const note = document.createElement("p");
+                note.className = "wishlist-note";
+                note.textContent = participant.wishlist_note;
+                group.append(note);
+            }
+
+            group.append(message);
             familyLists.append(group);
 
             try {
@@ -411,6 +482,9 @@ async function loadSession() {
     if (editorDialog.open) closeWishEditor();
     if (deleteDialog.open) deleteDialog.close();
     if (photoDialog.open) photoDialog.close();
+    if (noteDialog.open) noteDialog.close();
+    noteForm.inert = false;
+    showMyWishlistNote(null);
     sessionView.abort();
     sessionView = new AbortController();
     const { signal } = sessionView;
@@ -441,6 +515,7 @@ async function loadSession() {
 
         const participant = await response.json();
         if (signal.aborted) return;
+        showMyWishlistNote(participant.wishlist_note);
 
         setMessage(statusText, "session.signedInAs", { username: participant.username });
         logoutButton.hidden = false;
